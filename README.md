@@ -1,4 +1,3 @@
-# Net-monitor-11
 # 🖥️ NetMonitor — Tableau de Bord de Supervision Réseau & Serveurs (Flutter)
 
 **NetMonitor** est une application multiplateforme développée en **Flutter** permettant de superviser en temps réel l'état de plusieurs centres de données (CPU, RAM, température, alertes de sécurité). 
@@ -30,6 +29,17 @@ Ce projet individuel intègre l'ensemble des modules étudiés dans le cours (Gr
 ### 2. Mode Hors-Ligne & Cache Local (`StorageService`)
 * À chaque appel API réussi, la liste complète des serveurs est sérialisée en JSON et sauvegardée localement dans **`SharedPreferences`**.
 * En cas de coupure réseau (ou en activant l'interrupteur **"Simulate Offline"** dans la barre supérieure), `ApiService` bascule automatiquement sur le cache local et affiche une bannière orange : **`OFFLINE MODE: Displaying locally cached server data`**.
+
+---
+
+## 🔐 Stockage & Sécurité des Données (`StorageService`)
+
+L'application sépare les données sensibles des données de cache applicatif conformément aux bonnes pratiques de sécurité (Atelier 04) :
+
+| Type de Donnée | Package de Stockage | Emplacement Physique | Justification |
+| :--- | :--- | :--- | :--- |
+| **Jeton JWT d'Authentification**<br>(`auth_jwt_token`) | `flutter_secure_storage` | • **Web :** `localStorage` chiffré via Web Crypto API (`FlutterSecureStorage`)<br>• **Android :** Android Keystore<br>• **iOS :** Apple Keychain | **Sécurité :** Les jetons de session sensibles ne doivent jamais être stockés en texte clair. |
+| **Cache des Serveurs**<br>(`cached_servers_list`) | `shared_preferences` | • **Web :** `localStorage` (clé `flutter.cached_servers_list`)<br>• **Android :** Fichier XML dans le sandbox de l'application<br>• **iOS :** `NSUserDefaults` | **Résilience Hors-Ligne :** Données JSON non sensibles sauvegardées après chaque appel API réussi pour permettre la consultation hors connexion. |
 
 ---
 
@@ -75,8 +85,8 @@ flutter pub get
 flutter run -d web-server --web-port 8080
 ```
 * **Identifiants de test :**
-  * **Email :** `admin@netmonitor.io` (pré-rempli)
-  * **Mot de passe :** `***********` (pré-rempli)
+  * **Email :** `admin@netmonitor.io` 
+  * **Mot de passe :** `***********` 
   * **Code PIN 2FA :** `****`
 
 ### 3. Exécuter les Tests Automatisés (Groupe 5)
