@@ -5,7 +5,7 @@ class StatCard extends StatelessWidget {
   final String value;
   final IconData icon;
   final Color color;
-  final double? progress; // Optional 0.0 to 1.0 gauge
+  final double? progress;
 
   const StatCard({
     super.key,
@@ -22,7 +22,7 @@ class StatCard extends StatelessWidget {
       elevation: 2,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -30,28 +30,32 @@ class StatCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    color: Colors.grey[400],
-                    fontWeight: FontWeight.w600,
+                Expanded(
+                  child: Text(
+                    title,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: Colors.grey[400],
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
-                Icon(icon, color: color, size: 22),
+                Icon(icon, color: color, size: 20),
               ],
             ),
-            const SizedBox(height: 12),
-            Text(
-              value,
-              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                value,
+                style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+              ),
             ),
-            if (progress != null) ...[
-              const SizedBox(height: 10),
-              // Group 1: Stack layout for simulated progress gauge
+            if (progress != null)
               Stack(
                 children: [
                   Container(
-                    height: 8,
+                    height: 6,
                     decoration: BoxDecoration(
                       color: Colors.grey[800],
                       borderRadius: BorderRadius.circular(4),
@@ -60,7 +64,7 @@ class StatCard extends StatelessWidget {
                   FractionallySizedBox(
                     widthFactor: progress!.clamp(0.0, 1.0),
                     child: Container(
-                      height: 8,
+                      height: 6,
                       decoration: BoxDecoration(
                         color: color,
                         borderRadius: BorderRadius.circular(4),
@@ -69,7 +73,6 @@ class StatCard extends StatelessWidget {
                   ),
                 ],
               ),
-            ],
           ],
         ),
       ),

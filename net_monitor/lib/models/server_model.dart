@@ -2,9 +2,10 @@ class ServerModel {
   final String id;
   final String name;
   final String ipAddress;
-  final String status; // 'online', 'warning', 'offline'
+  final String status;
   final double cpuUsage;
   final double ramUsage;
+  final double temperature;
 
   ServerModel({
     required this.id,
@@ -13,37 +14,30 @@ class ServerModel {
     required this.status,
     required this.cpuUsage,
     required this.ramUsage,
+    required this.temperature,
   });
 
-  // Group 4: Factory constructor to parse JSON from REST API
   factory ServerModel.fromJson(Map<String, dynamic> json) {
-    final int idNum = json['id'] ?? 1;
-    // Generate realistic server metrics from API data
-    final double cpu = ((idNum * 17) % 85 + 10).toDouble();
-    final double ram = ((idNum * 23) % 80 + 15).toDouble();
-    final String status = cpu > 80
-        ? 'warning'
-        : (idNum % 5 == 0 ? 'offline' : 'online');
-
     return ServerModel(
-      id: idNum.toString(),
-      name: 'SRV-${json['username'] ?? 'NODE-$idNum'}'.toUpperCase(),
-      ipAddress: '192.168.1.${10 + idNum}',
-      status: status,
-      cpuUsage: cpu,
-      ramUsage: ram,
+      id: json['id'].toString(),
+      name: json['name'] ?? 'SRV-NODE',
+      ipAddress: json['ipAddress'] ?? '192.168.1.10',
+      status: json['status'] ?? 'online',
+      cpuUsage: (json['cpuUsage'] as num?)?.toDouble() ?? 25.0,
+      ramUsage: (json['ramUsage'] as num?)?.toDouble() ?? 40.0,
+      temperature: (json['temperature'] as num?)?.toDouble() ?? 22.0,
     );
   }
 
-  // Convert back to JSON for offline local storage
   Map<String, dynamic> toJson() {
     return {
-      'id': int.tryParse(id) ?? 1,
-      'username': name.replaceFirst('SRV-', ''),
+      'id': id,
+      'name': name,
       'ipAddress': ipAddress,
       'status': status,
       'cpuUsage': cpuUsage,
       'ramUsage': ramUsage,
+      'temperature': temperature,
     };
   }
 }

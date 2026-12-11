@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:net_monitor/main.dart';
 import 'package:net_monitor/models/server_model.dart';
@@ -8,16 +7,22 @@ void main() {
   group('ServerModel Unit Tests', () {
     test('ServerModel.fromJson parses API data and computes status correctly', () {
       final sampleJson = {
-        'id': 2,
-        'username': 'Bret',
+        'id': 1,
+        'name': 'DC-TUNIS-01',
+        'ipAddress': '10.20.1.11',
+        'status': 'online',
+        'cpuUsage': 32.5,
+        'ramUsage': 54.0,
+        'temperature': 19.5,
       };
 
       final server = ServerModel.fromJson(sampleJson);
 
-      expect(server.id, '2');
-      expect(server.name, 'SRV-BRET');
-      expect(server.ipAddress, '192.168.1.12');
+      expect(server.id, '1');
+      expect(server.name, 'DC-TUNIS-01');
+      expect(server.ipAddress, '10.20.1.11');
       expect(server.status, 'online');
+      expect(server.temperature, 19.5);
     });
   });
 
