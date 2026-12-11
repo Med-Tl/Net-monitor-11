@@ -46,7 +46,7 @@ class _LoginScreenState extends State<LoginScreen> {
           );
       if (!success && mounted) {
         setState(() {
-          _pinError = 'Invalid PIN. Hint: Use 1234';
+          _pinError = 'Invalid security PIN. Please try again.';
         });
       }
     }
@@ -170,7 +170,7 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
           const SizedBox(height: 8),
           const Text(
-            'Enter the 4-digit security PIN (use 1234)',
+            'Enter your 4-digit authenticator PIN',
             textAlign: TextAlign.center,
             style: TextStyle(color: Colors.grey),
           ),
