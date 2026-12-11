@@ -20,18 +20,45 @@ class DashboardScreen extends StatelessWidget {
         : servers.map((s) => s.ramUsage).reduce((a, b) => a + b) /
             servers.length;
 
-    // Group 3: DefaultTabController + TabBar + TabBarView
     return DefaultTabController(
       length: 2,
       child: Scaffold(
+        backgroundColor: const Color(0xFF0D0F12),
         appBar: AppBar(
-          title: const Text('NetMonitor Dashboard'),
+          backgroundColor: const Color(0xFF14171A),
+          title: Row(
+            children: [
+              const Icon(Icons.hub, color: Color(0xFFA3E635)),
+              const SizedBox(width: 10),
+              const Text(
+                'NetMonitor NOC',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(width: 12),
+              if (!provider.isOfflineMode)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFA3E635).withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Text(
+                    '● LIVE',
+                    style: TextStyle(
+                      color: Color(0xFFA3E635),
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+            ],
+          ),
           actions: [
-            // Atelier 03: Switch to simulate network outage & test local cache
             Row(
               children: [
                 const Text('Simulate Offline', style: TextStyle(fontSize: 12)),
                 Switch(
+                  activeThumbColor: Colors.orange,
                   value: provider.simulateNetworkCut,
                   onChanged: (val) => provider.toggleNetworkCut(val),
                 ),
@@ -39,7 +66,7 @@ class DashboardScreen extends StatelessWidget {
             ),
             IconButton(
               icon: const Icon(Icons.refresh),
-              tooltip: 'Refresh API',
+              tooltip: 'Refresh Telemetry',
               onPressed: () => provider.loadServers(),
             ),
             IconButton(
@@ -49,21 +76,22 @@ class DashboardScreen extends StatelessWidget {
             ),
           ],
           bottom: TabBar(
+            indicatorColor: const Color(0xFFA3E635),
+            labelColor: const Color(0xFFA3E635),
             tabs: [
-              const Tab(icon: Icon(Icons.dns), text: 'Servers'),
+              const Tab(icon: Icon(Icons.dns), text: 'Datacenters'),
               Tab(
                 icon: Badge(
                   label: Text('${provider.alerts.length}'),
                   child: const Icon(Icons.warning_amber),
                 ),
-                text: 'Alerts',
+                text: 'Security Alerts',
               ),
             ],
           ),
         ),
         body: Column(
           children: [
-            // Atelier 03: Visible banner when displaying cached offline data
             if (provider.isOfflineMode)
               Container(
                 width: double.infinity,
@@ -108,80 +136,119 @@ class DashboardScreen extends StatelessWidget {
       return const Center(child: CircularProgressIndicator());
     }
 
-    // Group 1 & Atelier 01: LayoutBuilder for responsive Mobile vs Tablet/Web grid
     return LayoutBuilder(
       builder: (context, constraints) {
-        final bool isWide = constraints.maxWidth > 700;
+        final bool isWide = constraints.maxWidth > 750;
         final int crossAxisCount = isWide ? 4 : 2;
 
         return RefreshIndicator(
           onRefresh: () => provider.loadServers(),
           child: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(20),
             children: [
               GridView.count(
                 crossAxisCount: crossAxisCount,
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 12,
-                childAspectRatio: isWide ? 1.5 : 1.2,
+                crossAxisSpacing: 14,
+                mainAxisSpacing: 14,
+                childAspectRatio: isWide ? 1.6 : 1.25,
                 children: [
                   StatCard(
-                    title: 'TOTAL NODES',
+                    title: 'ACTIVE NODES',
                     value: '${provider.servers.length}',
                     icon: Icons.dns,
-                    color: Colors.teal,
+                    color: const Color(0xFFA3E635),
                   ),
                   StatCard(
-                    title: 'ACTIVE ALERTS',
+                    title: 'OPEN ALERTS',
                     value: '${provider.alerts.length}',
                     icon: Icons.notifications_active,
-                    color: Colors.orange,
+                    color: Colors.orangeAccent,
                   ),
                   StatCard(
-                    title: 'AVG CPU LOAD',
+                    title: 'CLUSTER CPU',
                     value: '${avgCpu.toStringAsFixed(0)}%',
                     icon: Icons.memory,
-                    color: Colors.purpleAccent,
+                    color: const Color(0xFFA3E635),
                     progress: avgCpu / 100,
                   ),
                   StatCard(
-                    title: 'AVG RAM USAGE',
+                    title: 'CLUSTER RAM',
                     value: '${avgRam.toStringAsFixed(0)}%',
                     icon: Icons.storage,
-                    color: Colors.blueAccent,
+                    color: const Color(0xFF38BDF8),
                     progress: avgRam / 100,
                   ),
                 ],
               ),
-              const SizedBox(height: 24),
-              const Text(
-                'Infrastructure Nodes (Tap to inspect)',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              const SizedBox(height: 28),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    'Global Datacenters',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
+                  Text(
+                    'Tap a node for live telemetry chart',
+                    style: TextStyle(fontSize: 12, color: Colors.grey[400]),
+                  ),
+                ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
               ...provider.servers.map((server) {
                 final Color statusColor = server.status == 'online'
-                    ? Colors.green
+                    ? const Color(0xFFA3E635)
                     : (server.status == 'warning' ? Colors.orange : Colors.red);
 
-                return Card(
-                  margin: const EdgeInsets.only(bottom: 10),
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF14171A),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: Colors.white10),
+                  ),
                   child: ListTile(
-                    leading: CircleAvatar(
-                      backgroundColor: statusColor.withValues(alpha: 0.2),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                    leading: Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: statusColor.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                       child: Icon(Icons.router, color: statusColor),
                     ),
-                    title: Text(
-                      server.name,
-                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    title: Row(
+                      children: [
+                        Text(
+                          server.name,
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        const SizedBox(width: 10),
+                        Text(
+                          '${server.temperature.toStringAsFixed(1)}°C',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.amberAccent[200],
+                          ),
+                        ),
+                      ],
                     ),
-                    subtitle: Text(
-                      'IP: ${server.ipAddress}  •  CPU: ${server.cpuUsage.toInt()}%  •  RAM: ${server.ramUsage.toInt()}%',
+                    subtitle: Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Text(
+                        'IP: ${server.ipAddress}   •   CPU: ${server.cpuUsage}%   •   RAM: ${server.ramUsage}%',
+                        style: TextStyle(color: Colors.grey[400], fontSize: 12),
+                      ),
                     ),
-                    trailing: const Icon(Icons.chevron_right),
-                    // Group 3: Named route navigation passing ServerModel argument
+                    trailing: const Icon(
+                      Icons.analytics_outlined,
+                      color: Color(0xFFA3E635),
+                    ),
                     onTap: () {
                       Navigator.pushNamed(
                         context,
@@ -207,24 +274,32 @@ class DashboardScreen extends StatelessWidget {
     }
 
     return ListView.builder(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(20),
       itemCount: provider.alerts.length,
       itemBuilder: (context, index) {
         final alert = provider.alerts[index];
-        // Group 2: Dismissible swipe-to-delete gesture
         return Dismissible(
           key: ValueKey(alert),
           direction: DismissDirection.endToStart,
           background: Container(
             alignment: Alignment.centerRight,
             padding: const EdgeInsets.only(right: 20),
-            color: Colors.red,
+            decoration: BoxDecoration(
+              color: Colors.red.shade800,
+              borderRadius: BorderRadius.circular(14),
+            ),
             child: const Icon(Icons.delete, color: Colors.white),
           ),
           onDismissed: (_) => provider.dismissAlert(index),
-          child: Card(
+          child: Container(
+            margin: const EdgeInsets.only(bottom: 10),
+            decoration: BoxDecoration(
+              color: const Color(0xFF14171A),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: Colors.white10),
+            ),
             child: ListTile(
-              leading: const Icon(Icons.warning, color: Colors.orange),
+              leading: const Icon(Icons.warning_amber, color: Colors.orangeAccent),
               title: Text(alert),
               subtitle: const Text('Swipe left to acknowledge & dismiss'),
             ),
